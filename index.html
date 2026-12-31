@@ -1,169 +1,632 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<title>Page Title</title>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<style>
-* {
-  box-sizing: border-box;
-}
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172b3a">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%23286a53'/%3E%3Cpath d='M9 29V11m0 18h22M13 24l6-6 4 3 7-8' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <title>Machine Test Reports</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #192c39;
+      --muted: #71808a;
+      --line: #e5e9e8;
+      --paper: #fff;
+      --canvas: #f4f6f3;
+      --green: #286a53;
+      --green-dark: #1e513f;
+      --green-soft: #eaf3ed;
+      --amber: #a5671b;
+      --amber-soft: #fff4e3;
+      --shadow: 0 12px 32px rgb(31 54 45 / 6%);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
 
-/* Style the body */
-body {
-  font-family: Arial, Helvetica, sans-serif;
-  margin: 0;
-}
-
-/* Header/logo Title */
-.header {
-  padding: 80px;
-  text-align: center;
-  background: #1abc9c;
-  color: white;
-}
-
-/* Increase the font size of the heading */
-.header h1 {
-  font-size: 40px;
-}
-
-/* Sticky navbar - toggles between relative and fixed, depending on the scroll position. It is positioned relative until a given offset position is met in the viewport - then it "sticks" in place (like position:fixed). The sticky value is not supported in IE or Edge 15 and earlier versions. However, for these versions the navbar will inherit default position */
-.navbar {
-  overflow: hidden;
-  background-color: #333;
-  position: sticky;
-  position: -webkit-sticky;
-  top: 0;
-}
-
-/* Style the navigation bar links */
-.navbar a {
-  float: left;
-  display: block;
-  color: white;
-  text-align: center;
-  padding: 14px 20px;
-  text-decoration: none;
-}
-
-
-/* Right-aligned link */
-.navbar a.right {
-  float: right;
-}
-
-/* Change color on hover */
-.navbar a:hover {
-  background-color: #ddd;
-  color: black;
-}
-
-/* Active/current link */
-.navbar a.active {
-  background-color: #666;
-  color: white;
-}
-
-/* Column container */
-.row {  
-  display: -ms-flexbox; /* IE10 */
-  display: flex;
-  -ms-flex-wrap: wrap; /* IE10 */
-  flex-wrap: wrap;
-}
-
-/* Create two unequal columns that sits next to each other */
-/* Sidebar/left column */
-.side {
-  -ms-flex: 30%; /* IE10 */
-  flex: 30%;
-  background-color: #f1f1f1;
-  padding: 20px;
-}
-
-/* Main column */
-.main {   
-  -ms-flex: 70%; /* IE10 */
-  flex: 70%;
-  background-color: white;
-  padding: 20px;
-}
-
-/* Fake image, just for this example */
-.fakeimg {
-  background-color: #aaa;
-  width: 100%;
-  padding: 20px;
-}
-
-/* Footer */
-.footer {
-  padding: 20px;
-  text-align: center;
-  background: #ddd;
-}
-
-/* Responsive layout - when the screen is less than 700px wide, make the two columns stack on top of each other instead of next to each other */
-@media screen and (max-width: 700px) {
-  .row {   
-    flex-direction: column;
-  }
-}
-
-/* Responsive layout - when the screen is less than 400px wide, make the navigation links stack on top of each other instead of next to each other */
-@media screen and (max-width: 400px) {
-  .navbar a {
-    float: none;
-    width: 100%;
-  }
-}
-</style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--canvas); color: var(--ink); }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .app { max-width: 1440px; min-height: 100vh; margin: 0 auto; }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 20px;
+      padding: 18px clamp(18px, 4vw, 56px); background: var(--paper); border-bottom: 1px solid var(--line);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand-mark {
+      display: grid; width: 40px; height: 40px; flex: 0 0 auto; place-items: center;
+      border-radius: 12px; color: white; background: var(--green);
+    }
+    .brand-mark svg { width: 23px; height: 23px; }
+    .brand-name { margin: 0; font-size: 15px; font-weight: 750; letter-spacing: -.02em; }
+    .brand-subtitle { margin: 3px 0 0; color: var(--muted); font-size: 12px; }
+    .top-actions { display: flex; align-items: center; gap: 12px; }
+    .local-badge { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 12px; }
+    .local-badge::before { width: 7px; height: 7px; border-radius: 50%; background: #55a37c; content: ""; }
+    main { padding: 38px clamp(18px, 4vw, 56px) 56px; }
+    .page-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 26px; }
+    .eyebrow { margin: 0 0 9px; color: var(--green); font-size: 11px; font-weight: 750; letter-spacing: .11em; text-transform: uppercase; }
+    h1 { margin: 0; font-size: clamp(26px, 3vw, 34px); letter-spacing: -.045em; line-height: 1.12; }
+    .heading-note { margin: 10px 0 0; color: var(--muted); font-size: 14px; }
+    .button {
+      display: inline-flex; min-height: 42px; align-items: center; justify-content: center; gap: 8px;
+      padding: 0 15px; border: 1px solid transparent; border-radius: 9px; font-size: 13px; font-weight: 700;
+      transition: background .15s ease, border-color .15s ease, transform .15s ease;
+    }
+    .button:active { transform: translateY(1px); }
+    .button-primary { color: white; background: var(--green); }
+    .button-primary:hover { background: var(--green-dark); }
+    .button-secondary { color: var(--ink); background: white; border-color: var(--line); }
+    .button-secondary:hover { border-color: #bdcbc3; background: #fafcf9; }
+    .button svg { width: 16px; height: 16px; }
+    .metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 24px; }
+    .metric {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 19px 20px; border: 1px solid var(--line); border-radius: 13px; background: var(--paper); box-shadow: var(--shadow);
+    }
+    .metric-label { margin: 0 0 7px; color: var(--muted); font-size: 12px; font-weight: 600; }
+    .metric-value { margin: 0; font-size: 27px; font-weight: 750; letter-spacing: -.045em; }
+    .metric-icon { display: grid; width: 39px; height: 39px; place-items: center; border-radius: 11px; color: var(--green); background: var(--green-soft); }
+    .metric-icon.warning { color: var(--amber); background: var(--amber-soft); }
+    .metric-icon svg { width: 19px; height: 19px; }
+    .content-grid { display: grid; grid-template-columns: minmax(300px, .78fr) minmax(0, 1.62fr); align-items: start; gap: 20px; }
+    .panel { overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); box-shadow: var(--shadow); }
+    .panel-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; padding: 20px 22px; border-bottom: 1px solid var(--line); }
+    .panel-heading h2 { margin: 0; font-size: 16px; letter-spacing: -.02em; }
+    .panel-heading p { margin: 6px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .form-body { padding: 20px 22px 22px; }
+    .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px 13px; }
+    .field { min-width: 0; }
+    .field.full { grid-column: 1 / -1; }
+    label { display: block; margin-bottom: 7px; color: #344854; font-size: 12px; font-weight: 700; }
+    .required { color: #b44c43; }
+    input, select, textarea {
+      display: block; width: 100%; min-height: 42px; padding: 10px 11px; outline: 0;
+      border: 1px solid #dce3e0; border-radius: 8px; color: var(--ink); background: white; font-size: 13px;
+      transition: border-color .15s ease, box-shadow .15s ease;
+    }
+    textarea { min-height: 88px; resize: vertical; line-height: 1.45; }
+    input::placeholder, textarea::placeholder { color: #9aa5aa; }
+    input:focus, select:focus, textarea:focus { border-color: #63a184; box-shadow: 0 0 0 3px rgb(54 124 91 / 12%); }
+    .field-hint { margin: 6px 0 0; color: var(--muted); font-size: 11px; }
+    .form-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; }
+    .form-status { min-height: 18px; margin: 0; color: var(--muted); font-size: 12px; }
+    .reports-panel { min-width: 0; }
+    .reports-title { display: flex; align-items: center; gap: 9px; }
+    .count-pill { display: inline-flex; min-width: 24px; height: 22px; align-items: center; justify-content: center; padding: 0 7px; border-radius: 20px; color: var(--green-dark); background: var(--green-soft); font-size: 11px; font-weight: 750; }
+    .filters { display: grid; grid-template-columns: minmax(150px, 1fr) 125px 145px; gap: 9px; padding: 14px 18px; border-bottom: 1px solid var(--line); background: #fcfdfb; }
+    .filters input, .filters select { min-height: 38px; padding: 8px 10px; font-size: 12px; }
+    .search-wrap { position: relative; }
+    .search-wrap svg { position: absolute; top: 11px; left: 11px; width: 15px; height: 15px; color: #89969a; pointer-events: none; }
+    .search-wrap input { padding-left: 34px; }
+    .table-scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th { padding: 11px 14px; color: #77858b; background: #fcfdfb; font-size: 10px; font-weight: 750; letter-spacing: .07em; text-transform: uppercase; white-space: nowrap; }
+    td { padding: 14px; border-top: 1px solid #edf0ee; vertical-align: top; font-size: 12px; line-height: 1.45; }
+    tbody tr:hover { background: #fbfcfa; }
+    .date-cell { min-width: 94px; white-space: nowrap; }
+    .machine-name { min-width: 122px; font-weight: 700; }
+    .muted-text { display: block; margin-top: 3px; color: var(--muted); font-size: 11px; }
+    .detail-cell { min-width: 138px; max-width: 205px; overflow-wrap: anywhere; }
+    .issue-open { color: var(--amber); }
+    .issue-clear { color: var(--muted); }
+    .row-actions { display: flex; gap: 5px; white-space: nowrap; }
+    .text-button { padding: 4px 6px; border: 0; border-radius: 5px; color: var(--green); background: transparent; font-size: 11px; font-weight: 700; }
+    .text-button:hover { background: var(--green-soft); }
+    .text-button.danger { color: #a3443d; }
+    .text-button.danger:hover { background: #fbefed; }
+    .empty-state { padding: 48px 20px; text-align: center; }
+    .empty-icon { display: grid; width: 44px; height: 44px; margin: 0 auto 13px; place-items: center; border-radius: 13px; color: var(--green); background: var(--green-soft); }
+    .empty-icon svg { width: 22px; height: 22px; }
+    .empty-state h3 { margin: 0; font-size: 14px; }
+    .empty-state p { max-width: 290px; margin: 7px auto 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .privacy-note { display: flex; gap: 9px; margin: 17px 2px 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+    .privacy-note svg { width: 15px; height: 15px; flex: 0 0 auto; margin-top: 1px; }
+    .toast {
+      position: fixed; z-index: 5; right: 22px; bottom: 22px; max-width: min(390px, calc(100vw - 32px));
+      padding: 13px 16px; border-radius: 10px; color: white; background: #203b30; box-shadow: 0 8px 24px rgb(0 0 0 / 18%);
+      font-size: 13px; opacity: 0; pointer-events: none; transform: translateY(8px); transition: opacity .2s, transform .2s;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
+    @media (max-width: 1050px) {
+      .content-grid { grid-template-columns: minmax(290px, .85fr) minmax(0, 1.25fr); gap: 14px; }
+      .panel-heading { padding: 18px; }
+      .form-body { padding: 18px; }
+      .filters { grid-template-columns: minmax(125px, 1fr) 108px; }
+      .filters input[type="date"] { grid-column: 1 / -1; }
+    }
+    @media (max-width: 760px) {
+      main { padding-top: 27px; }
+      .content-grid { grid-template-columns: 1fr; }
+      .form-panel { order: 0; }
+      .reports-panel { order: 1; }
+      .page-heading { align-items: flex-start; }
+      .metrics { gap: 9px; }
+      .metric { padding: 15px; }
+      .metric-icon { width: 34px; height: 34px; }
+    }
+    @media (max-width: 520px) {
+      .topbar { padding: 13px 16px; }
+      .brand-mark { width: 36px; height: 36px; }
+      .brand-subtitle { font-size: 11px; }
+      .local-badge { display: none; }
+      main { padding: 24px 14px 34px; }
+      .page-heading { display: block; margin-bottom: 20px; }
+      .page-heading > .button { width: 100%; margin-top: 16px; }
+      .heading-note { font-size: 13px; }
+      .metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin-bottom: 14px; }
+      .metric { display: block; min-height: 101px; padding: 12px 10px; }
+      .metric-label { min-height: 28px; font-size: 10px; line-height: 1.3; }
+      .metric-value { font-size: 23px; }
+      .metric-icon { display: none; }
+      .panel-heading { padding: 16px; }
+      .form-body { padding: 16px; }
+      .field-grid { gap: 13px 10px; }
+      .filters { grid-template-columns: 1fr 1fr; padding: 11px; }
+      .filters .search-wrap { grid-column: 1 / -1; }
+      .filters input[type="date"] { grid-column: auto; }
+      table, tbody, tr, td { display: block; width: 100%; }
+      thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); clip-path: inset(50%); }
+      tbody tr { position: relative; padding: 13px 14px 12px; border-top: 1px solid var(--line); }
+      tbody tr:first-child { border-top: 0; }
+      td { padding: 0; border: 0; }
+      td.date-cell { display: inline-block; width: auto; color: var(--muted); font-size: 11px; }
+      td.shift-cell { display: inline-block; width: auto; margin-left: 8px; color: var(--muted); font-size: 11px; }
+      td.machine-name { min-width: 0; margin: 5px 0 9px; font-size: 14px; }
+      td.detail-cell { display: inline-block; width: 49%; min-width: 0; max-width: none; margin: 0 0 9px; padding-right: 8px; font-size: 11px; }
+      td.detail-cell::before { display: block; margin-bottom: 3px; color: #829097; font-size: 9px; font-weight: 750; letter-spacing: .06em; text-transform: uppercase; }
+      td.progress-cell::before { content: "Progress"; }
+      td.issue-cell::before { content: "Open issue"; }
+      td.attended-cell::before { content: "Issue attended"; }
+      td.action-cell { position: absolute; top: 10px; right: 10px; width: auto; }
+      .empty-state { padding: 38px 18px; }
+    }
+    @media (max-width: 365px) {
+      .field-grid { grid-template-columns: 1fr; }
+      .field.full { grid-column: auto; }
+      .metrics { grid-template-columns: repeat(3, 1fr); }
+      .metric { padding: 10px 8px; }
+      .metric-label { font-size: 9px; }
+    }
+  </style>
 </head>
 <body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5m0 14h16"/><path d="m7 15 4-4 3 2 5-6"/><path d="M16 7h3v3"/></svg>
+        </div>
+        <div>
+          <p class="brand-name">Machine Test Reports</p>
+          <p class="brand-subtitle">Production testing log</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span class="local-badge">Saved on this device</span>
+        <button class="button button-secondary" id="exportButton" type="button" aria-label="Export all reports to Excel-compatible CSV">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M5 16v4h14v-4"/></svg>
+          Export Excel
+        </button>
+      </div>
+    </header>
 
-<div class="header">
-  <h1>Welcome to Dhruvesh Mistry Automation Page</h1>
-  <p>A <b>responsive</b> website created by me for embedded system.</p>
-</div>
+    <main>
+      <section class="page-heading" aria-labelledby="pageTitle">
+        <div>
+          <p class="eyebrow">Testing operations</p>
+          <h1 id="pageTitle">Machine test reporting</h1>
+          <p class="heading-note">Record each shift's progress, issues, and follow-up in one place.</p>
+        </div>
+        <button class="button button-primary" id="headingExportButton" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M5 16v4h14v-4"/></svg>
+          Download Excel report
+        </button>
+      </section>
 
-<div class="navbar">
-  <a href="#" class="active">Home</a>
-  <a href="#">Link</a>
-  <a href="#">Link</a>
-  <a href="#" class="right">Link</a>
-</div>
+      <section class="metrics" aria-label="Report summary">
+        <article class="metric">
+          <div><p class="metric-label">Total reports</p><p class="metric-value" id="totalCount">0</p></div>
+          <span class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v6h5M9 14h6m-6 4h6"/></svg></span>
+        </article>
+        <article class="metric">
+          <div><p class="metric-label">Reports today</p><p class="metric-value" id="todayCount">0</p></div>
+          <span class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18m-13 5 2 2 4-4"/></svg></span>
+        </article>
+        <article class="metric">
+          <div><p class="metric-label">Open issues</p><p class="metric-value" id="openIssueCount">0</p></div>
+          <span class="metric-icon warning" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 4.3 2.8 17.2A2 2 0 0 0 4.5 20h15a2 2 0 0 0 1.7-2.8L13.7 4.3a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4m0 3h.01"/></svg></span>
+        </article>
+      </section>
 
-<div class="row">
-  <div class="side">
-    <h2>About Me</h2>
-    <h5>Photo of me:</h5>
-    <div class="fakeimg" style="height:200px;">Image</div>
-    <p>Some text about me in culpa qui officia deserunt mollit anim..</p>
-    <h3>More Text</h3>
-    <p>Lorem ipsum dolor sit ame.</p>
-    <div class="fakeimg" style="height:60px;">Image</div><br>
-    <div class="fakeimg" style="height:60px;">Image</div><br>
-    <div class="fakeimg" style="height:60px;">Image</div>
+      <div class="content-grid">
+        <section class="panel form-panel" aria-labelledby="formTitle">
+          <div class="panel-heading">
+            <div>
+              <h2 id="formTitle">New shift report</h2>
+              <p>Capture the machine test handover details.</p>
+            </div>
+          </div>
+          <form id="reportForm" class="form-body">
+            <input id="reportId" type="hidden">
+            <div class="field-grid">
+              <div class="field">
+                <label for="reportDate">Date <span class="required">*</span></label>
+                <input id="reportDate" name="date" type="date" required>
+              </div>
+              <div class="field">
+                <label for="shift">Shift <span class="required">*</span></label>
+                <select id="shift" name="shift" required>
+                  <option value="">Select shift</option>
+                  <option>Day</option>
+                  <option>Night</option>
+                  <option>General</option>
+                  <option>Other</option>
+                </select>
+              </div>
+              <div class="field full">
+                <label for="machineModel">Machine model <span class="required">*</span></label>
+                <input id="machineModel" name="machineModel" type="text" list="machineModels" placeholder="Enter or select a machine model" maxlength="120" required autocomplete="off">
+                <datalist id="machineModels"></datalist>
+                <p class="field-hint">Type a new model if it is not already in the list.</p>
+              </div>
+              <div class="field">
+                <label for="shopOrder">Shop order <span class="required">*</span></label>
+                <input id="shopOrder" name="shopOrder" type="text" placeholder="e.g. SO-10482" maxlength="80" required>
+              </div>
+              <div class="field">
+                <label for="engineer">Run-off engineer <span class="required">*</span></label>
+                <input id="engineer" name="engineer" type="text" placeholder="Engineer name" maxlength="120" required>
+              </div>
+              <div class="field full">
+                <label for="progressDetails">Progress details <span class="required">*</span></label>
+                <textarea id="progressDetails" name="progressDetails" placeholder="What was tested or completed this shift?" maxlength="3000" required></textarea>
+              </div>
+              <div class="field full">
+                <label for="openIssue">Open issue detail</label>
+                <textarea id="openIssue" name="openIssue" placeholder="Describe any issue still requiring attention" maxlength="3000"></textarea>
+              </div>
+              <div class="field full">
+                <label for="issueAttended">Issue attended detail</label>
+                <textarea id="issueAttended" name="issueAttended" placeholder="Record actions taken or issue resolution" maxlength="3000"></textarea>
+              </div>
+            </div>
+            <div class="form-footer">
+              <p class="form-status" id="formStatus" aria-live="polite">* Required fields</p>
+              <button class="button button-primary" id="saveButton" type="submit">Save report</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="panel reports-panel" aria-labelledby="reportsTitle">
+          <div class="panel-heading">
+            <div>
+              <div class="reports-title"><h2 id="reportsTitle">Shift reports</h2><span class="count-pill" id="visibleCount">0</span></div>
+              <p>Browse, search, or update a machine test report.</p>
+            </div>
+          </div>
+          <div class="filters" role="search" aria-label="Filter reports">
+            <div class="search-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4 4"/></svg>
+              <label class="sr-only" for="searchInput">Search reports</label>
+              <input id="searchInput" type="search" placeholder="Search reports..." autocomplete="off">
+            </div>
+            <label class="sr-only" for="shiftFilter">Filter by shift</label>
+            <select id="shiftFilter">
+              <option value="">All shifts</option>
+              <option>Day</option>
+              <option>Night</option>
+              <option>General</option>
+              <option>Other</option>
+            </select>
+            <label class="sr-only" for="dateFilter">Filter by date</label>
+            <input id="dateFilter" type="date" aria-label="Filter by date">
+          </div>
+          <div class="table-scroll">
+            <table aria-label="Machine test shift reports">
+              <thead>
+                <tr>
+                  <th scope="col">Date</th>
+                  <th scope="col">Shift</th>
+                  <th scope="col">Machine / order</th>
+                  <th scope="col">Progress</th>
+                  <th scope="col">Open issue</th>
+                  <th scope="col">Issue attended</th>
+                  <th scope="col"><span class="sr-only">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody id="reportRows"></tbody>
+            </table>
+            <div class="empty-state" id="emptyState">
+              <span class="empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v6h5M9 14h6m-6 4h6"/></svg></span>
+              <h3 id="emptyTitle">No reports yet</h3>
+              <p id="emptyDescription">Add the first shift report using the form. Your reports will appear here.</p>
+            </div>
+          </div>
+        </section>
+      </div>
+      <p class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 4v3"/></svg>
+        Reports are stored in this browser on this device. Export the CSV regularly to back up or share data; the file opens in Excel.
+      </p>
+    </main>
   </div>
-  <div class="main">
-    <h2>TITLE HEADING</h2>
-    <h5>Title description, Dec 7, 2017</h5>
-    <div class="fakeimg" style="height:200px;">Image</div>
-    <p>Some text..</p>
-    <p>Sunt in culpa qui officia deserunt mollit anim id est laborum consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco.</p>
-    <br>
-    <h2>TITLE HEADING</h2>
-    <h5>Title description, Sep 2, 2017</h5>
-    <div class="fakeimg" style="height:200px;">Image</div>
-    <p>Some text..</p>
-    <p>Sunt in culpa qui officia deserunt mollit anim id est laborum consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco.</p>
-  </div>
-</div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<div class="footer">
-  <h2>Footer</h2>
-</div>
+  <script>
+    (() => {
+      "use strict";
 
+      const STORAGE_KEY = "machine-test-reports-v1";
+      const CSV_HEADERS = [
+        "Date", "Shift", "Machine Model", "Shop Order", "Run-off Engineer",
+        "Progress Details", "Open Issue Detail", "Issue Attended Detail"
+      ];
+      const form = document.getElementById("reportForm");
+      const rows = document.getElementById("reportRows");
+      const emptyState = document.getElementById("emptyState");
+      const formStatus = document.getElementById("formStatus");
+      const toast = document.getElementById("toast");
+      let reports = loadReports();
+      let toastTimer;
+
+      function localDateString(date = new Date()) {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+        return `${year}-${month}-${day}`;
+      }
+
+      function loadReports() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (!saved) return [];
+          const parsed = JSON.parse(saved);
+          if (!Array.isArray(parsed) || parsed.some((report) => !report || typeof report !== "object")) {
+            throw new Error("The saved report data has an unexpected format.");
+          }
+          return parsed;
+        } catch (error) {
+          console.error("Could not read saved machine test reports.", error);
+          window.setTimeout(() => showToast("Saved report data could not be read. Exported backups are not affected."), 0);
+          return [];
+        }
+      }
+
+      function saveReports(nextReports) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(nextReports));
+          reports = nextReports;
+          return true;
+        } catch (error) {
+          console.error("Could not save machine test reports.", error);
+          showToast("Could not save this report. Check the browser's available storage.");
+          return false;
+        }
+      }
+
+      function showToast(message) {
+        toast.textContent = message;
+        toast.classList.add("show");
+        window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => toast.classList.remove("show"), 3500);
+      }
+
+      function appendTextCell(row, className, text, title) {
+        const cell = document.createElement("td");
+        cell.className = className;
+        cell.textContent = text || "—";
+        if (title) cell.title = title;
+        row.append(cell);
+        return cell;
+      }
+
+      function formatDate(date) {
+        if (!date) return "—";
+        const parts = date.split("-").map(Number);
+        if (parts.length !== 3 || parts.some(Number.isNaN)) return date;
+        return new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", year: "numeric" })
+          .format(new Date(parts[0], parts[1] - 1, parts[2]));
+      }
+
+      function getVisibleReports() {
+        const search = document.getElementById("searchInput").value.trim().toLocaleLowerCase();
+        const shift = document.getElementById("shiftFilter").value;
+        const date = document.getElementById("dateFilter").value;
+        return reports
+          .filter((report) => !shift || report.shift === shift)
+          .filter((report) => !date || report.date === date)
+          .filter((report) => !search || [
+            report.date, report.shift, report.machineModel, report.shopOrder, report.engineer,
+            report.progressDetails, report.openIssue, report.issueAttended
+          ].some((value) => String(value || "").toLocaleLowerCase().includes(search)))
+          .sort((a, b) => String(b.date).localeCompare(String(a.date)) || String(b.createdAt).localeCompare(String(a.createdAt)));
+      }
+
+      function render() {
+        const visible = getVisibleReports();
+        rows.replaceChildren();
+        document.getElementById("totalCount").textContent = String(reports.length);
+        document.getElementById("todayCount").textContent = String(reports.filter((report) => report.date === localDateString()).length);
+        document.getElementById("openIssueCount").textContent = String(
+          reports.filter((report) => report.openIssue && !report.issueAttended).length
+        );
+        document.getElementById("visibleCount").textContent = String(visible.length);
+
+        const models = [...new Set(reports.map((report) => report.machineModel).filter(Boolean))]
+          .sort((a, b) => a.localeCompare(b));
+        const datalist = document.getElementById("machineModels");
+        datalist.replaceChildren(...models.map((model) => {
+          const option = document.createElement("option");
+          option.value = model;
+          return option;
+        }));
+
+        for (const report of visible) {
+          const row = document.createElement("tr");
+          appendTextCell(row, "date-cell", formatDate(report.date), report.date);
+          appendTextCell(row, "shift-cell", report.shift);
+
+          const machine = document.createElement("td");
+          machine.className = "machine-name";
+          machine.append(document.createTextNode(report.machineModel || "—"));
+          const order = document.createElement("span");
+          order.className = "muted-text";
+          order.textContent = report.shopOrder ? `Order ${report.shopOrder}` : "No order";
+          machine.append(order);
+          const engineer = document.createElement("span");
+          engineer.className = "muted-text";
+          engineer.textContent = report.engineer || "No engineer";
+          machine.append(engineer);
+          row.append(machine);
+
+          appendTextCell(row, "detail-cell progress-cell", report.progressDetails);
+          const issueCell = appendTextCell(row, "detail-cell issue-cell", report.openIssue);
+          issueCell.classList.add(report.openIssue && !report.issueAttended ? "issue-open" : "issue-clear");
+          appendTextCell(row, "detail-cell attended-cell", report.issueAttended);
+
+          const actions = document.createElement("td");
+          actions.className = "action-cell";
+          const editButton = document.createElement("button");
+          editButton.type = "button";
+          editButton.className = "text-button";
+          editButton.textContent = "Edit";
+          editButton.setAttribute("aria-label", `Edit report for ${report.machineModel} on ${formatDate(report.date)}`);
+          editButton.addEventListener("click", () => editReport(report.id));
+          const deleteButton = document.createElement("button");
+          deleteButton.type = "button";
+          deleteButton.className = "text-button danger";
+          deleteButton.textContent = "Delete";
+          deleteButton.setAttribute("aria-label", `Delete report for ${report.machineModel} on ${formatDate(report.date)}`);
+          deleteButton.addEventListener("click", () => deleteReport(report.id));
+          actions.append(editButton, deleteButton);
+          row.append(actions);
+          rows.append(row);
+        }
+
+        emptyState.hidden = visible.length > 0;
+        if (visible.length === 0) {
+          const filtered = reports.length > 0;
+          document.getElementById("emptyTitle").textContent = filtered ? "No matching reports" : "No reports yet";
+          document.getElementById("emptyDescription").textContent = filtered
+            ? "Try another search term, date, or shift filter."
+            : "Add the first shift report using the form. Your reports will appear here.";
+        }
+      }
+
+      function clearForm() {
+        form.reset();
+        document.getElementById("reportId").value = "";
+        document.getElementById("reportDate").value = localDateString();
+        document.getElementById("formTitle").textContent = "New shift report";
+        document.getElementById("saveButton").textContent = "Save report";
+        formStatus.textContent = "* Required fields";
+      }
+
+      function editReport(id) {
+        const report = reports.find((item) => item.id === id);
+        if (!report) return;
+        document.getElementById("reportId").value = report.id;
+        document.getElementById("reportDate").value = report.date || "";
+        document.getElementById("shift").value = report.shift || "";
+        document.getElementById("machineModel").value = report.machineModel || "";
+        document.getElementById("shopOrder").value = report.shopOrder || "";
+        document.getElementById("engineer").value = report.engineer || "";
+        document.getElementById("progressDetails").value = report.progressDetails || "";
+        document.getElementById("openIssue").value = report.openIssue || "";
+        document.getElementById("issueAttended").value = report.issueAttended || "";
+        document.getElementById("formTitle").textContent = "Edit shift report";
+        document.getElementById("saveButton").textContent = "Update report";
+        formStatus.textContent = "Editing a saved report";
+        document.querySelector(".form-panel").scrollIntoView({ behavior: "smooth", block: "start" });
+        document.getElementById("reportDate").focus({ preventScroll: true });
+      }
+
+      function deleteReport(id) {
+        const report = reports.find((item) => item.id === id);
+        if (!report || !window.confirm(`Delete the report for ${report.machineModel} on ${formatDate(report.date)}?`)) return;
+        if (saveReports(reports.filter((item) => item.id !== id))) {
+          if (document.getElementById("reportId").value === id) clearForm();
+          render();
+          showToast("Report deleted.");
+        }
+      }
+
+      function makeId() {
+        return globalThis.crypto && typeof globalThis.crypto.randomUUID === "function"
+          ? globalThis.crypto.randomUUID()
+          : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+      }
+
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        if (!form.reportValidity()) return;
+        const values = new FormData(form);
+        const id = document.getElementById("reportId").value;
+        const existing = reports.find((report) => report.id === id);
+        const report = {
+          id: id || makeId(),
+          date: String(values.get("date")).trim(),
+          shift: String(values.get("shift")).trim(),
+          machineModel: String(values.get("machineModel")).trim(),
+          shopOrder: String(values.get("shopOrder")).trim(),
+          engineer: String(values.get("engineer")).trim(),
+          progressDetails: String(values.get("progressDetails")).trim(),
+          openIssue: String(values.get("openIssue")).trim(),
+          issueAttended: String(values.get("issueAttended")).trim(),
+          createdAt: existing ? existing.createdAt : new Date().toISOString()
+        };
+        if (["date", "shift", "machineModel", "shopOrder", "engineer", "progressDetails"]
+          .some((key) => !report[key])) {
+          showToast("Complete all required fields before saving.");
+          return;
+        }
+        const nextReports = existing
+          ? reports.map((item) => item.id === id ? report : item)
+          : [...reports, report];
+        if (!saveReports(nextReports)) return;
+        render();
+        clearForm();
+        showToast(existing ? "Report updated." : "Shift report saved.");
+      });
+
+      function csvCell(value) {
+        let text = String(value ?? "");
+        if (/^[\t\r ]*[=+\-@]/.test(text)) text = `'${text}`;
+        return `"${text.replace(/"/g, '""')}"`;
+      }
+
+      function exportCsv() {
+        if (!reports.length) {
+          showToast("There are no reports to export yet.");
+          return;
+        }
+        const sorted = [...reports].sort((a, b) => String(a.date).localeCompare(String(b.date)));
+        const lines = [CSV_HEADERS, ...sorted.map((report) => [
+          report.date, report.shift, report.machineModel, report.shopOrder, report.engineer,
+          report.progressDetails, report.openIssue, report.issueAttended
+        ])].map((line) => line.map(csvCell).join(","));
+        const blob = new Blob(["\uFEFF", lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `machine-test-reports-${localDateString()}.csv`;
+        document.body.append(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+        showToast("Excel-compatible report downloaded.");
+      }
+
+      document.getElementById("searchInput").addEventListener("input", render);
+      document.getElementById("shiftFilter").addEventListener("change", render);
+      document.getElementById("dateFilter").addEventListener("change", render);
+      document.getElementById("exportButton").addEventListener("click", exportCsv);
+      document.getElementById("headingExportButton").addEventListener("click", exportCsv);
+      document.getElementById("reportDate").value = localDateString();
+      render();
+    })();
+  </script>
 </body>
 </html>
